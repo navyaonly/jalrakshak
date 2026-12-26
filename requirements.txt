@@ -1,0 +1,8 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+lxml==6.2.1
+PyMuPDF==1.28.2
+Pillow==13.0.0
+pyproj==3.8.0; python_version >= "3.12"
+pyproj==3.7.2; python_version < "3.12"
+playwright==1.66.1

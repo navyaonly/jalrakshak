@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalRakshak · Water levels across India</title>
+<meta name="description" content="Explore reservoir observations, storage, flows and Sentinel-2 satellite views for dams and water bodies in India.">
+<meta name="theme-color" content="#e0f6ff">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" as="image" href="assets/valley.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/jakarta.woff2" crossorigin>
+<link rel="stylesheet" href="assets/leaflet.css"><style>@font-face{font-family:Jakarta;src:url(fonts/jakarta.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--navy:#082858;--blue:#065deb;--ink:#102d55;--muted:#506780;--light:#eaf4ff;--surface:#f4f9ff;--line:#dae7f5;--heading:Jakarta,Inter,Arial,sans-serif;--soft:0 6px 28px #26498008}
+*{box-sizing:border-box} [hidden]{display:none!important}body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(87%,1272px);margin-inline:auto}
+a{color:#075ecc;text-underline-offset:3px}a:hover{color:#003ba2}
+button,input,select,.outline,.primary{font:inherit;color:inherit;background:#fff;border:1px solid #cfdeef;border-radius:12px;padding:11px 16px;max-width:100%}
+button,select,.outline,.primary,summary{cursor:pointer;font-size:.91rem;font-weight:600}
+button,.outline,.primary,.brand,.official,nav a,.location,.dated,.notice,h3,.legend,.legend span,header,.row,.stationHead,.stationActions,.sectionHead,footer,.shortcuts,#finder,.scrub,.filters,.filters label,.segments{display:flex;align-items:center;gap:10px}
+button,.outline,.primary,.official{display:inline-flex;justify-content:center;text-decoration:none;transition:background .2s,box-shadow .2s,transform .2s}
+button:hover:enabled,.outline:hover,select:hover{background:#f3f8ff;border-color:#aac9fa;color:#065de0}
+button:active:enabled{transform:scale(.98)}button:disabled{opacity:.46;cursor:default}
+.primary,.primary:hover:enabled,a.primary:hover{color:#fff;background:linear-gradient(120deg,#0877ff,#0751e7);border:1px solid transparent;box-shadow:0 4px 12px #0d60ed22}
+.primary:hover:enabled,a.primary:hover{background:#044bcd;box-shadow:0 4px 16px #0d60ed41}
+:focus-visible{outline:3px solid #ffac34;outline-offset:4px}
+select{appearance:none;padding-right:40px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23345785' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}.i{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+h1,h2,h3,h4,.brand,.number{font-family:var(--heading);color:var(--navy);margin:0;font-weight:800;line-height:1.18;letter-spacing:-.04em}
+h1{font-size:clamp(2rem,3.1vw,3.1rem)}h2{font-size:clamp(1.85rem,2.4vw,2.45rem)}h3{font-size:1.3rem;letter-spacing:-.035em;font-weight:750}h4{font-size:1.1rem;letter-spacing:-.02em;margin:18px 0 10px}
+h3 .i{color:var(--blue);height:24px;width:24px}
+p{line-height:1.65;margin:10px 0 16px;color:var(--muted)}
+#mast{position:relative;background:linear-gradient(115deg,#eefbff,#e4f3ff);border-bottom:1px solid #dce9f8}
+.home #mast{height:clamp(548px,39.6vw,710px);background:#a7e9ff;border:0;z-index:15}
+.art,.valley,.art img,.air,#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.art{overflow:hidden}
+.valley img{object-fit:fill}
+.air{background:linear-gradient(180deg,#effbffb0 0,transparent 30%),linear-gradient(94deg,#ebfaffb8 0%,#e3f8ffa3 28%,#b8efff00 58%)}
+.shore{position:absolute;bottom:-1px;left:0;width:100%;height:11%}
+body:not(.home) :is(.art,.hero,.controls){display:none}
+header{position:relative;justify-content:space-between;min-height:86px;z-index:8}
+.brand{font-size:1.57rem;text-decoration:none;letter-spacing:-.055em;font-weight:800;gap:0}
+.brand img{width:37px;margin-right:8px}.brand span{color:#0061ed;margin-left:5px}
+nav{gap:clamp(22px,2.8vw,50px);display:flex}
+nav a{position:relative;text-decoration:none;color:#153258;font-weight:560;font-size:.96rem;min-height:46px}
+nav a.active,nav a:hover{color:#004fd5}
+nav a.active:after{content:'';background:#0865f3;height:3px;position:absolute;bottom:2px;left:15%;right:15%;border-radius:3px}
+.official{font-size:.925rem;color:#073b82;background:#ffffffb8;border:1px solid #ffffffdb;border-radius:99px;font-weight:600;padding:10px 17px;backdrop-filter:blur(8px)}
+.official:hover{background:white}
+.official .i{color:#005ff1;height:19px;width:19px}
+#menu{display:none}
+.hero{position:relative;z-index:4;padding-top:clamp(28px,3.2vw,68px);pointer-events:none}
+.hero h1{font-size:clamp(3.5rem,5.4vw,6.2rem);line-height:1.065;letter-spacing:-.06em}
+.hero h1 span{color:#075eed}
+.hero p{max-width:min(46%,505px);font-size:clamp(1.03rem,1.34vw,1.28rem);line-height:1.52;font-weight:460;margin:19px 0 25px;color:#1a3b5c;letter-spacing:-.012em}
+.lookup{width:min(46%,570px);position:relative;pointer-events:auto}
+#finder{background:#fff;box-shadow:0 8px 20px #0c448e17,0 2px 4px #052e6108;border-radius:18px;padding:7px 7px 7px 20px;gap:13px;border:1px solid #c6d8e680}
+#finder:focus-within,.filters label:focus-within{box-shadow:0 0 0 3px #468fff5e,0 8px 24px #0c448e22}
+#finder input,.filters input{background:none;border:none;outline:none;min-width:0;flex:1;padding:8px 0;font-size:1rem;letter-spacing:-.015em}
+input::placeholder{color:#617492}
+#finder .i,.filters .i{color:#4a6584;width:23px;height:23px}
+#finder button{font-size:1rem;padding:12px 27px;border-radius:12px}
+#suggest{position:absolute;z-index:6;top:calc(100% + 8px);width:100%;background:#fff;border-radius:18px;box-shadow:0 10px 50px #06295930;padding:9px;border:1px solid var(--line);max-height:min(425px,55vh);overflow:auto}
+#resultLabel{padding:6px 10px;color:var(--muted);font-size:.875rem}
+#matches>div{display:flex;align-items:center;gap:12px;padding:9px 11px;cursor:pointer;border-radius:10px}
+#matches .i{color:#1771e9}#matches small{display:block;color:var(--muted);font-size:.84rem}
+#matches>div:hover,#matches [aria-selected=true]{background:#e9f4ff}
+#allMatches{width:100%;border:none;background:#f2f7ff;color:var(--blue);margin-top:4px}
+.controls{position:absolute;inset:auto 0 10%;text-align:right;pointer-events:none}
+#motion{pointer-events:auto;width:39px;height:39px;padding:0;border:1px solid #ffffffe6;background:#05427566;backdrop-filter:blur(6px);border-radius:50%;color:white;box-shadow:0 2px 12px #04335430}
+#motion:hover{color:var(--blue);background:#fff}
+#motion .i{width:16px;height:16px}
+#selected{scroll-margin:20px;outline:0}
+.stationHead,.sectionHead,footer,.row,.stationActions{justify-content:space-between;flex-wrap:wrap;gap:14px}
+.stationHead{margin:21px 0 22px}
+.location{color:#1263c9;font-size:.94rem;font-weight:600;gap:6px;margin-bottom:7px}
+.location .i{width:18px;height:18px}
+.stationHead h2{letter-spacing:-.05em}
+.stationHead h2 span{font-weight:520;color:#375779}
+.dated{font-size:.9rem;gap:7px;color:#475f7c}
+.dated .i{width:17px}.stationActions{gap:24px}
+#search .i,#changeTest .i{width:17px}
+#search,#changeTest{color:#094daa;border-color:#c2d8f4}
+#kpis,.pair,#values,#weather,.summaryGrid{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr))}
+article,.card{background:white;border-radius:22px;padding:26px;border:1px solid var(--line);box-shadow:var(--soft);min-width:0}
+.card{position:relative;overflow:hidden;isolation:isolate;padding:22px 24px;min-height:171px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.card .label{font-size:.96rem;font-weight:600;color:#355173;letter-spacing:-.015em}
+.card .number{font-weight:770;font-size:clamp(1.9rem,2.46vw,2.68rem);letter-spacing:-.046em}
+.number span{font-size:.64em;letter-spacing:-.04em;font-weight:630}
+.card small{font-size:.875rem;color:#52677f;max-width:85%;margin-top:5px;line-height:1.43}
+.card small a{font-weight:600;text-decoration:none;border-bottom:1px dashed #8ebefa}
+.card svg.scene{position:absolute;z-index:-1;right:-2px;width:34%;height:auto;top:6%;max-height:85%;overflow:visible}
+#kpis .card:first-child{border:0;background:linear-gradient(110deg,#0648d4 0%,#006ef3 60%,#1697ff);color:#fff}
+.card:first-child :is(.number,.label,small){color:white}
+#kpis .card:first-child small{color:#e2f5ff}
+#kpis .card:first-child svg.scene{width:100%;height:100%;right:0;top:0;max-height:none}
+.notice{font-size:.91rem;align-items:flex-start;margin:18px 0 24px;gap:9px;color:#425b78}
+.notice .i{width:18px;height:18px;margin-top:2px;color:#2064c2}
+.notice a{font-weight:600}
+.pair{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin:20px 0}
+.tools:has(#estimate[hidden]){grid-template-columns:1fr}
+.left{justify-content:flex-start;gap:10px}
+.muted,#coords,#origin,#source,#wcard a{color:var(--muted);font-size:.91rem}
+#source,#wcard a{color:#135ec3}
+.segments{gap:1px;padding:4px;border-radius:12px;background:#eef4fb}
+.segments button{border:0;color:#465e7b;padding:6px 11px;font-size:.87rem;background:transparent;border-radius:9px}
+.segments [aria-pressed=true]{color:#035de8;background:#fff;box-shadow:0 2px 7px #04388113}
+.legend{flex-wrap:wrap;gap:10px 20px;margin:18px 0 12px}
+.legend span{gap:7px;font-size:.86rem;color:#37506c}
+.legend span:before{content:'';width:19px;border-top:3px solid var(--blue)}
+.legend span:nth-child(2):before{border-top:3px dashed #ae53c8}
+.legend span:nth-child(3):before{border-top:2px dashed #b5640b}
+.chart{height:clamp(240px,18vw,305px);position:relative}
+.scrub{margin:10px 0 16px;gap:12px}
+.scrub button{font:24px/1 Inter;width:35px;height:35px;padding:0}
+.scrub input{padding:0;flex:1;min-width:0;accent-color:var(--blue);cursor:pointer}
+#jump,.mapcard button{font-size:.875rem;padding:8px 11px}
+#jump{padding-right:40px}
+#values,#weather{margin:14px 0;background:#f1f7ff;border-radius:15px;gap:0;overflow:hidden}
+#values div,#weather div{color:#416180;padding:13px 16px;font-size:.89rem}
+#values b,#weather b{display:block;color:var(--navy);font-size:1.23rem;letter-spacing:-.03em}
+#weather:empty{display:none}
+details{padding-top:12px;border-top:1px solid var(--line);margin-top:17px}
+details:first-child{margin:0;border:none;padding:0}
+summary{color:#0955bc;line-height:1.6;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+summary:after{content:'+';font:1.25rem Inter}summary::-webkit-details-marker{display:none}
+details[open]>summary:after{content:'−'}details[open]>summary{margin-bottom:14px}
+.caution{background:#fff2d8;color:#754911;padding:15px;border-radius:14px;font-size:.95rem;margin:15px 0 0}
+#inferred strong{display:block}#inferred b{display:block;font-size:1.36rem;margin:6px 0}
+#inferred p{margin:0;color:inherit}
+.mapcard{display:flex;flex-direction:column}
+.mapbox{flex:1;min-height:310px;border-radius:14px;overflow:hidden;isolation:isolate;position:relative}
+#map{position:absolute;inset:0;z-index:1;background:#cae7ff;font-family:Inter,sans-serif}
+#center{position:absolute;top:12px;right:12px;z-index:5;padding:9px;color:var(--blue)}
+.leaflet-control-zoom.leaflet-bar,.leaflet-control-layers.leaflet-control{border:1px solid #c4d4e7;border-radius:9px;overflow:hidden;box-shadow:0 3px 12px #0236660c}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-tooltip{font:600 .84rem Inter,sans-serif;box-shadow:0 2px 10px #20486e1e;border:none;padding:7px 12px;border-radius:8px}
+.city{color:#506986;text-shadow:0 0 5px white,0 0 3px white;white-space:nowrap;font-size:12px}
+.pins{gap:12px}
+.pins span:nth-child(n):before{width:10px;height:10px;border-radius:100%;border:0;background:#142d58}
+.pins span:nth-child(2):before{background:var(--blue)}
+.pins span:nth-child(3):before{background:#829ab3}
+#source{align-self:flex-start;margin-top:6px}
+.sectionHead{margin:42px 0 25px}.sectionHead p{margin:10px 0 0}
+.filters{flex-wrap:wrap;gap:12px;margin-bottom:15px}
+.filters label{flex:1;min-width:min(300px,100%);border:1px solid #cfdeef;padding:4px 13px;border-radius:12px}
+.filters select,.filters button{min-height:49px}
+.shortcuts{flex-wrap:wrap;font-size:.87rem;color:var(--muted);gap:7px}
+.shortcuts a{padding:6px 11px;border-radius:9px;background:#eef6ff;text-decoration:none;color:#064fbc;font-weight:550}
+.shortcuts a:hover{background:#deefff}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.place{display:flex;flex-direction:column;gap:4px;text-align:left;align-items:flex-start;justify-content:flex-start;min-width:0;overflow-wrap:anywhere;border-color:#dce8f6;border-radius:16px;padding:18px}
+.place b{font-size:1.04rem;letter-spacing:-.025em}
+.place small{font-size:.86rem;font-weight:450;color:var(--muted)}
+.place span{color:var(--blue);font-size:.81rem;margin-top:auto;padding-top:7px}
+.pages{font-size:.89rem}
+.scroll{overflow:auto;width:100%;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left;white-space:nowrap}
+td,th{padding:12px;border-bottom:1px solid var(--line)}th{color:#344d70;font-weight:600;background:#f2f7ff}
+tr:hover td{background:#f8fbff}
+#tests article,#method article{margin-bottom:20px}
+.method h3:not(:first-child){margin-top:28px}.method{align-items:stretch;margin-bottom:0}
+#method li{margin:7px 0}
+.summaryGrid{margin:24px 0}
+.summaryGrid div{padding:20px;border-radius:14px;background:#edf6ff}
+.summaryGrid b{display:block;font-size:2rem;color:#045fd9}
+.compareRow{margin:20px 0}
+.compareRow b{font-size:1.25rem;font-weight:650}
+.compareRow .track{background:#eaf1fa;height:11px;border-radius:7px;margin-top:8px;overflow:hidden}
+.compareRow .track span{display:block;background:#1179ff;height:100%;border-radius:7px}
+.compareRow.alt .track span{background:#7a97bd}
+#comparison{max-width:870px}
+#loading{padding:70px;text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin:40px 0 0;padding:28px 0 42px;font-size:.875rem;color:#566d88}
+footer .brand{font-size:1.16rem;margin-right:auto}footer .brand img{width:27px}
+@media(max-width:1130px){.wrap{width:91%}.hero p{max-width:48%}.lookup{width:49%}.hero h1{font-size:3.9rem}.hero{padding-top:35px}.card{padding:19px;min-height:162px}.card svg.scene{top:12%}#kpis,.pair{gap:14px}.card small{max-width:90%}article{padding:21px}.stationActions{gap:13px}.stationHead h2{font-size:1.85rem}nav{gap:20px}.brand{font-size:1.32rem}.official{padding:9px 13px}}
+@media(max-width:930px){.home #mast{height:525px}.valley{width:115%;left:-9%}.hero h1{font-size:3.45rem}.hero p{font-size:1rem;max-width:44%}.lookup{width:56%}#finder{padding:6px 6px 6px 15px}#finder button{padding:11px 18px}.pair{grid-template-columns:1fr}.mapbox{min-height:365px}.card{padding:17px;min-height:155px}.card .label{font-size:.9rem}.card small{max-width:100%;font-size:.84rem}.card svg.scene{width:30%;top:23%}.card .number{font-size:1.65rem}.stationHead{gap:12px}.stationActions{gap:14px}.official{font-size:.83rem}nav a{font-size:.87rem}.brand img{width:30px}.brand{font-size:1.24rem}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:790px){header{min-height:66px;gap:12px}.official{margin-left:auto}#menu{display:inline-flex;padding:7px;background:#ffffffad;border:0}.brand{font-size:1.35rem}nav{display:none;position:absolute;inset:60px 0 auto;padding:10px 20px;background:#fff;border-radius:16px;box-shadow:0 8px 24px #10254524}nav.open{display:block}nav a{font-size:1rem}nav a.active:after{display:none}.stationActions{width:100%}.stationHead{margin-top:12px}#kpis{grid-template-columns:1fr 1fr}.card:first-child{grid-column:span 2}.card{min-height:140px}.card:first-child .number{font-size:2.2rem}#kpis .card:first-child svg.scene{height:auto;top:auto;bottom:0;max-height:160%;width:78%;right:0}.card svg.scene{width:26%;top:14%}.hero p{max-width:52%}.hero h1{font-size:3.15rem}.lookup{width:60%}.home #mast{height:500px}}
+@media(max-width:680px){
+ .wrap{width:90%}header{min-height:64px;gap:8px}.official{font-size:.76rem;font-weight:600;padding:8px 10px;gap:5px}.official .i{width:15px;height:15px}.brand{font-size:1.18rem}.brand img{width:26px;margin-right:5px}.brand span{margin-left:3px}
+ .home #mast{height:clamp(600px,126vw,665px);background:linear-gradient(#ddf6ff,#9ae1ff 59%)}.valley{inset:auto -4% 0 auto;width:181%;height:52%;mask-image:linear-gradient(to bottom,transparent 0%,#000 23%)}
+ .air{background:linear-gradient(#e6f8ff70,transparent 66%)}.shore{height:6%}.controls{bottom:7%}#motion{width:35px;height:35px}
+ .hero{padding-top:23px}.hero h1{font-size:clamp(2.65rem,10.7vw,3.3rem);line-height:1.09}.hero p{max-width:440px;margin:14px 0 17px;font-size:1rem;line-height:1.45}
+ .lookup{width:100%}#finder{padding:5px 5px 5px 12px;gap:7px;border-radius:15px}#finder .i{width:19px}#finder button{padding:10px 15px;font-size:.92rem}#finder input::placeholder{font-size:.89rem}
+ .stationHead{margin:16px 0}.stationHead h2{font-size:1.62rem;line-height:1.22}.location,.dated{font-size:.85rem}.stationActions{gap:8px}.dated{flex:1;line-height:1.4;min-width:125px}.stationActions button{font-size:.84rem;padding:10px;gap:4px}
+ #kpis,.pair{gap:12px}.card{padding:15px;min-height:136px;gap:6px;border-radius:18px;justify-content:flex-start}.card:first-child{padding:18px}.card svg.scene{display:none}#kpis .card:first-child svg.scene{display:block;width:100%;height:100%}.card .number{font-size:1.48rem}.card small{font-size:.82rem}.card .label{font-size:.85rem}
+ .notice{font-size:.87rem}.pair{margin:14px 0}article{padding:17px;border-radius:18px}h3{font-size:1.18rem}.legend{gap:8px 13px}.legend span{font-size:.81rem}.legend span:before{width:14px}.chart{height:215px}.mapbox{min-height:300px}
+ #values div,#weather div{font-size:.8rem;padding:11px 7px}#values b,#weather b{font-size:1rem}.sectionHead{margin:28px 0 18px}
+ #list{grid-template-columns:1fr}.filters{gap:8px}.filters select{width:100%}.filters label{width:100%;flex-basis:100%}.pages{gap:5px}.pages button{padding:9px 12px}.summaryGrid{gap:5px}.summaryGrid div{padding:12px 8px;font-size:.83rem}.summaryGrid b{font-size:1.6rem}footer{margin-top:22px}footer span:last-child{font-size:.84rem}}
+@media(max-width:386px){.brand{font-size:1rem}.official{font-size:.71rem;padding:7px}.official .i{display:none}#finder .i{display:none}#finder button{padding:10px 12px}.card{padding:12px}.card .number{font-size:1.35rem}.card .label{font-size:.8rem}.pages button{padding:7px 8px}.pages{font-size:.82rem}.summaryGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.actions{margin-top:23px}
+.official{white-space:nowrap}
+.official .wideOnly+span{font-weight:600}
+.card .label{display:flex;align-items:center;gap:4px;position:relative;z-index:1}
+.explain{width:25px;height:25px;color:inherit;background:transparent;border-radius:50%;padding:0;border:0;flex:none;opacity:.85}
+.explain .i{width:16px;height:16px}
+.explain:hover:enabled{opacity:1;color:#075edc;background:#e3f3ff}
+dialog{width:min(450px,92vw);padding:24px;border:1px solid #dce9f7;border-radius:22px;box-shadow:0 28px 100px #001d5259;color:var(--ink)}
+dialog::backdrop{background:#00143f67;backdrop-filter:blur(5px)}
+dialog h3{flex:1}
+#closeHelp{border:0;background:var(--light);padding:8px;border-radius:50%}
+#helpText p{font-size:1rem;margin:18px 0}
+#helpText b{color:#12355a}
+#seePast{margin-top:12px}
+#inferred:not(.caution){margin:12px 0;color:var(--muted)}
+@media(min-width:681px){
+ .air{background:linear-gradient(180deg,#effbffb0 0,transparent 30%),linear-gradient(94deg,#ebfaffb8 0%,#e3f8ffa3 32%,#b8efff00 57%)}
+}
+@media(min-width:681px) and (max-width:950px){
+ .air{background:linear-gradient(180deg,#effbffb0 0,transparent 30%),linear-gradient(94deg,#ebfaffcf 0%,#e3f8ffb6 39%,#b8efff00 61%)}
+ .hero p{max-width:51%}
+}
+@media(min-width:791px) and (max-width:1040px){
+ .card svg.scene{width:27%;top:21%}.card .label{font-size:.865rem}
+}
+@media(max-width:680px){.lineBreak{display:none}.official .wideOnly{display:none}.card .label{align-items:flex-start;gap:2px;justify-content:space-between}.card:first-child .label{align-items:center;justify-content:flex-start}.explain{margin-top:-2px}}
+@media(max-width:365px){.official{padding:6px 8px}#finder input::placeholder{font-size:.82rem}.brand{font-size:.94rem}}
+</style>
+<link rel="stylesheet" href="dams.css"><link rel="stylesheet" href="observations.css"><link rel="stylesheet" href="polish.css">
+<script defer src="assets/leaflet.js"></script><script defer src="assets/chart.js"></script><script defer src="experience.js"></script><script defer src="dams.js"></script><script defer src="observations.js"></script><script defer src="research.js"></script>
+</head>
+<body class="home">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.1"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5.5 9a6.5 6.5 0 1 1 13 0c0 5 2.5 6.2 2.5 8H3c0-1.8 2.5-3 2.5-8M10 20q2 3 4 0M12 2v1"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+ <symbol id="i-location" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5.5M12 7.4v.2"/></symbol>
+ <symbol id="i-peaks" viewBox="0 0 24 24"><path d="M3 4v16h18M6 14l4-5 4 3 6-7"/></symbol>
+ <symbol id="i-rain" viewBox="0 0 24 24"><path d="M5 15a5 5 0 0 1 1-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8M8 14l-2 5m7-4-2 6m7-7-2 5"/></symbol>
+ <symbol id="i-water" viewBox="0 0 24 24"><path d="M2 7q2.5 2 5 0t5 0 5 0 5 0M2 12q2.5 2 5 0t5 0 5 0 5 0M2 17q2.5 2 5 0t5 0 5 0 5 0"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3ZM8 3v15M16 6v15"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7Z" fill="currentColor"/></symbol>
+</svg>
+<div id="mast">
+<div class="art" aria-hidden="true"><div class="valley"><img src="assets/valley.webp" width="2172" height="724" alt="" fetchpriority="high"><canvas id="flow"></canvas></div><div class="air"></div>
+<svg class="orbit" viewBox="0 0 760 250" fill="none" aria-hidden="true">
+ <defs><linearGradient id="trail"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="#dfffff"/><stop offset="1" stop-color="white" stop-opacity=".2"/></linearGradient></defs>
+ <path d="M2 230Q325 -20 752 32" stroke="url(#trail)" stroke-width="1.5" stroke-dasharray="5 6"/>
+ <g class="orbiter"><circle r="26" fill="#0a4262" fill-opacity=".49" stroke="#cdf9ff" stroke-opacity=".7"/><circle class="echo" r="25" stroke="white"/>
+ <g stroke="#fff" stroke-width="1.7" stroke-linejoin="round" transform="rotate(-38)"><rect x="-5" y="-8" width="10" height="15" rx="2" fill="#bbfaff"/><path d="M-9-6h-9V5h9zM9-6h9V5H9zM-9 0h4M5 0h4M-6 12q6-7 12 0M0 10v5" /></g></g>
+</svg>
+<svg class="shore" viewBox="0 0 1440 82" preserveAspectRatio="none"><path fill="#b4edff" fill-opacity=".58" d="M0 14C280 96 585 12 789 32S1201 76 1440 19V82H0Z"/><path fill="#e2f6ff" fill-opacity=".72" d="M0 23Q290 85 685 41T1440 41V82H0Z"/><path fill="var(--surface)" d="M0 33C280 94 510 24 757 41S1187 88 1440 31V82H0Z"/></svg></div>
+<header class="wrap">
+<a class="brand" href="#overview" data-view="overview"><img src="assets/mark.svg" alt="">JalRakshak</a>
+<nav id="navigation" aria-label="Main"><a href="#overview" data-view="overview" class="active">Home</a><a href="#dams" data-view="dams">Dams</a><a href="#water" data-view="water">Water bodies</a><a href="#network" data-view="network">Stations</a><a href="#tests" data-view="tests">Model tests</a><a href="#method" data-view="method">Sources</a></nav>
+<a class="official" aria-label="Official flood alerts" href="https://ffs.india-water.gov.in/" target="_blank" rel="noopener"><svg class="i"><use href="#i-bell"/></svg><span><span class="wideOnly">Official </span>Flood alerts</span></a>
+<button id="menu" aria-label="Open navigation" aria-controls="navigation" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+</header>
+<div class="wrap hero">
+<div class="overline"><span></span> INDIA &nbsp; / &nbsp; WATER MONITORING</div>
+<h1>Track India’s<br><span>water levels.</span></h1>
+<p>Explore <a href="#dams" id="allDams">India’s dams</a>, lakes and rivers with dated readings and satellite views.</p>
+<div class="lookup">
+<form id="finder" role="search" autocomplete="off">
+<svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+<input type="text" placeholder="Search a dam, lake, river or district" id="find" disabled role="combobox" aria-expanded="false" aria-label="Search by lake, river, dam, district or station" aria-controls="matches" aria-autocomplete="list">
+<button type="submit" class="primary" disabled>Search</button></form>
+<div id="suggest" hidden><div id="resultLabel"></div><div role="listbox" id="matches" aria-label="Matching dams and stations"></div><div class="pickActions"><button type="button" id="allMatches">Browse dams</button><button type="button" id="waterMatches">Water bodies</button><button type="button" id="stationMatches">Browse stations</button></div></div>
+</div><div class="quick">Try <a href="#dams/TN12HH0005">Mettur</a><a href="#dams/UA34VH0012">Tehri</a><a href="#water/g1273640">Dal Lake</a></div></div>
+<div class="wrap controls"><button id="motion" aria-label="Pause water animation" title="Pause water animation"><svg class="i"><use href="#i-pause"/></svg></button></div>
+</div>
+<dialog id="explanation" aria-labelledby="helpTitle">
+<div class="row"><h3 id="helpTitle"></h3><button id="closeHelp" aria-label="Close explanation"><svg class="i"><use href="#i-close"/></svg></button></div><div id="helpText"></div><button id="helpDone" class="primary">Got it</button></dialog>
+<main class="wrap">
+<div id="apiOffline" class="caution" role="status" hidden>
+  <strong>Readings service unavailable</strong>
+  <span>Search and maps still work. Readings and reports may be unavailable. Retrying automatically.</span>
+</div>
+<div id="error" class="caution" role="alert" hidden></div>
+<div id="loading" role="status"><span class="waveLoader" aria-hidden="true"><i></i></span>Loading dams and stations…</div>
+<div id="app" hidden>
+<section id="front" hidden>
+ <div class="row frontHeading"><div><div class="newsLabel"><svg viewBox="0 0 24 24" class="i"><path d="M3 17l6-6 4 4 8-10M14 5h7v7"/></svg> RESERVOIRS IN THE NEWS</div><h2 id="trendTitle">Trending reservoirs</h2></div><a href="#dams?data=reported">All dams with readings →</a></div>
+ <div id="frontCards"><div class="sync pulse">Checking headlines…</div></div>
+ <div class="row frontNote"><span id="newsTime" role="status"></span><span id="ist"></span></div>
+ <div class="coverageBar" id="coverageBar"></div>
+ <details id="updatePanel"><summary><span id="updateTitle">Automatic updates</span><span>Sources &amp; ranking</span></summary>
+ <div class="updateInfo"><h3>How reservoirs reach the top three</h3>
+ <p>We match recent Google News headlines to dam names in the register. The score gives more weight to newer articles and distinct publishers over seven days. Duplicate headlines are removed. Rankings reflect coverage in the monitored feeds. They do not indicate water conditions or risk.</p>
+ <h3>Background checks</h3><div id="updateInfo"></div></div></details>
+</section>
+<section id="water" hidden></section>
+<section id="overview" hidden>
+<div class="stationHead" id="selected" tabindex="-1">
+<div><div class="location"><svg class="i"><use href="#i-location"/></svg><span id="place"></span></div>
+<h2 id="title"></h2></div>
+<div class="stationActions"><span class="dated" id="when"></span><button id="search">Change station <svg class="i"><use href="#i-down"/></svg></button></div>
+</div>
+<div id="stationLive"></div><h3 class="smallHeading">Station archive &amp; model tests</h3><div id="kpis"></div>
+<div class="notice"><svg class="i"><use href="#i-info"/></svg><span>These are past measurements. They can’t tell you whether an area is flooding now. <a href="https://ffs.india-water.gov.in/" target="_blank" rel="noopener">Check official alerts</a></span></div>
+<div class="pair">
+<article id="replay">
+<div class="row"><h3><svg class="i"><use href="#i-peaks"/></svg>Water level history</h3><div id="ranges" class="segments" aria-label="Chart length"><button value="48" aria-pressed="false">2 days</button><button value="168" aria-pressed="true">7 days</button><button value="720" aria-pressed="false">30 days</button></div></div>
+<p id="span" class="muted"></p>
+<div class="legend"><span>Measured</span><span>Predicted 6 hours earlier</span><span id="thresholdKey" hidden></span></div>
+<div class="chart"><canvas id="plot" aria-label="Past water levels in metres, measured and predicted" role="img"></canvas></div>
+<div class="scrub"><button id="prev" aria-label="Previous reading">‹</button><input aria-label="Browse recorded hours" type="range" id="slide" min="0"><button id="next" aria-label="Next reading">›</button></div>
+<div class="row"><strong id="clock"></strong><select id="jump" aria-label="Jump to a reading"><option value="peak">Highest level</option><option value="rise">Biggest 6-hour rise</option><option value="last">Most recent test</option><option value="worst">Largest error</option><option value="custom" disabled>Selected hour</option></select></div>
+<div id="values" aria-live="polite"></div><p id="origin"></p>
+<details><summary>Pick a date and time</summary><div class="row left"><select id="date" aria-label="Date"></select><select id="time" aria-label="Hour in Indian Standard Time"></select></div><p>All times are in India. A gap means we didn’t have enough readings to run that test.</p></details>
+<p id="flag" class="caution" hidden></p>
+</article>
+<article id="noModel" hidden><h3>Why is there no prediction here?</h3><p>We have readings for this place, but too little usable history to check predictions. You can still see the recorded level and look up the rain forecast.</p><button id="showTested">Find stations with predictions</button></article>
+<article class="mapcard"><div class="row"><h3><svg class="i"><use href="#i-map"/></svg>Station map</h3><button id="mapAll">Show all</button></div>
+<p class="muted">Choose a dot to explore another station.</p>
+<div class="mapbox"><div id="map" aria-label="Station locations"></div><button id="center" aria-label="Centre map on this station" title="Centre map"><svg class="i"><use href="#i-target"/></svg></button></div><span class="gestureHint">Drag to pan · Scroll, pinch or double-click to zoom</span>
+<div class="legend pins"><span>Selected</span><span>With predictions</span><span>Readings only</span></div>
+<div id="coords"></div><a id="source" target="_blank" rel="noopener">Download station data</a>
+</article></div>
+<div class="pair tools">
+<article id="estimate">
+<h3><svg class="i"><use href="#i-water"/></svg>Try a six-hour prediction</h3>
+<p id="requirements"></p>
+<div class="row left"><button id="sample" class="primary">Try an example</button><button id="useCSV">Open a CSV file</button><input id="csv" type="file" accept=".csv,text/csv" hidden><button id="refreshGauge" hidden>Check the latest file</button></div>
+<div id="inferred" role="status" hidden></div>
+<details><summary>How to use your own readings</summary><p>A CSV is a spreadsheet saved as plain text. <a id="template" download>Download an example</a> and follow its columns, or use the Central Water Commission file under the map.</p><p>Use water levels in metres at the most recent hour and 1, 3 and 6 hours earlier, in Indian time. Up to seven days of readings can help. Your file stays in this browser.</p><p>We mark readings over two hours old as historical. A recent timestamp alone cannot confirm that the reading is correct. This tool gives experimental estimates, never flood warnings.</p></details>
+</article>
+<article id="wcard"><h3><svg class="i"><use href="#i-rain"/></svg>Rain forecast</h3><p id="wtime"></p>
+<div id="weather"></div><div class="row left"><button id="loadWeather">Check rainfall</button><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div></article>
+</div>
+</section>
+<section id="dams" hidden>
+<div id="damBrowse">
+ <div class="sectionHead">
+  <div><h1>India’s dams</h1><p id="damIntro"></p></div>
+  <div class="row downloads"><button id="selectionPdf" class="primary"><svg class="i"><use href="#i-download"/></svg>Filtered readings · PDF</button><a href="/api/observations.csv" download class="outline"><svg class="i"><use href="#i-download"/></svg>All readings · CSV</a><a href="data/India-Dams-NRSD-2026.csv" download class="outline"><svg class="i"><use href="#i-download"/></svg>Dam register · CSV</a></div><span id="pdfMsg" role="status"></span>
+ </div>
+ <article class="damFilters">
+  <div class="filters">
+   <label><svg class="i"><use href="#i-search"/></svg><input type="search" id="damQuery" placeholder="Name, river, district or dam ID" aria-label="Search registered dams"></label>
+   <select id="damState" aria-label="Dam state or union territory"><option value="">All states and UTs</option></select>
+   <select id="damStatus" aria-label="Construction status"><option value="">All statuses</option><option>Completed</option><option>Under construction</option></select>
+   <button id="damReset">Clear</button>
+  </div>
+  <div class="row damControls">
+   <strong role="status" id="damCount"></strong>
+   <div class="row"><button id="damToStations" class="linkBtn" hidden></button>
+   <select id="damData" aria-label="Data availability"><option value="">All data coverage</option><option value="mapped">Reservoir outline</option><option value="reported">With readings</option><option value="four">All four readings</option><option value="cwc">CWC gauge link</option><option value="recent">Timed reading within 24 h</option></select>
+   <select id="damSort" aria-label="Sort dam results"><option value="">Best match</option><option value="alpha">Name A–Z</option><option value="height_m">Tallest first</option><option value="gross_mcm">Largest storage</option><option value="commissioned">Newest first</option></select>
+   <button id="toggleDamMap" aria-controls="damMapPanel" aria-expanded="false">Show map</button></div>
+  </div>
+ </article>
+ <div class="damGrid">
+  <article class="damResults">
+   <div id="damList"></div>
+   <div class="row pages" id="damPages"><button id="damPrev">Previous</button><label>Page <input id="damPage" aria-label="Go to page" type="number" min="1"> of <span id="damLast"></span></label><button id="damNext">Next</button></div>
+  </article>
+  <article class="damGeo" id="damMapPanel">
+   <div class="row"><h3><svg class="i"><use href="#i-map"/></svg>Dam locations</h3><button class="linkBtn" id="damFit">Fit results</button></div>
+   <div class="damMap" id="damMap" aria-label="Map of matching dams"></div>
+   <div class="row damKey"><span class="done">Completed</span><span class="building">Under construction</span><span class="mixKey">Both</span></div>
+   <p class="muted">Drag to pan. Scroll, pinch or double-click to zoom. Select a cluster to explore, or a dot to open a dam. All matching pages are mapped.</p>
+  </article>
+ </div>
+ <p class="muted">Source · <a id="damSource" target="_blank" rel="noopener">National Register of Specified Dams, May 2026</a>. The register covers specified dams. Smaller structures outside its scope may be absent. Completion status does not establish present operation or safety.</p>
+</div>
+<div id="damDetail" hidden>
+ <div class="row damCrumb"><a id="damReturn" href="#dams">‹ Dam directory</a><span id="damPic"></span></div>
+ <div class="row damHeading"><div><h1 id="damName" tabindex="-1"></h1><p id="damLocation"></p></div><span id="damBadge"></span></div>
+ <div id="damLive"></div><h3 class="smallHeading">Registered dimensions and capacity</h3><div id="damNumbers"></div>
+ <div class="damGrid profile">
+  <article><h3>Dam specifications</h3><dl class="damFacts" id="damFacts"></dl><div id="damNotes"></div>
+   <a id="damPdf" target="_blank" rel="noopener"></a>
+  </article>
+  <article class="damGeo">
+   <div class="row"><h3><svg class="i"><use href="#i-map"/></svg>Location</h3><button id="damRecenter" class="linkBtn">Recenter</button></div>
+   <div id="damPin" class="damMap" aria-label="Selected dam location"></div><span class="gestureHint">Drag to pan · Scroll, pinch or double-click to zoom</span>
+   <div id="damCoords"></div>
+   <h3>Nearby station archive</h3><div id="damGauges"></div>
+  </article>
+ </div>
+ <p class="muted">NDSA · May 2026. The register describes design capacities and commissioning status. Current storage, releases and safety conditions require separate observations from the dam operator.</p>
+</div>
+</section>
+<section id="network" hidden>
+<div class="sectionHead"><div><h1>Find a station</h1><p id="directorySubtitle"></p></div><a class="outline" href="data/scores.csv" download><svg class="i"><use href="#i-download"/></svg>Download test results</a></div>
+<article>
+<div class="filters"><label><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Station, river or district" aria-label="Filter stations"></label>
+<select id="state" aria-label="State or territory"><option value="">All states and territories</option></select>
+<select id="kind" aria-label="Filter by available data"><option value="">All stations</option><option value="yes">With past predictions</option><option value="no">Readings only</option><option value="pilot">Accepts new readings</option></select>
+<button id="reset">Clear</button></div>
+<div class="row"><p id="match" role="status"></p><div class="shortcuts"><span>Try</span><a href="#overview/jodhpur">Jodhpur</a><a href="#overview/cwc0f43704266b7">Akhuapada</a><a href="#overview/cwc56f2b0c91f7a">Anandpur</a></div></div>
+<button id="stationToDams" class="linkBtn"></button>
+<div id="list"></div>
+<div class="row pages"><button id="back">Previous</button><span id="page"></span><button id="forward">Next</button></div>
+</article>
+<p>Each station measures height from its own fixed point. You can compare changes at the same station. A higher number at a different station doesn’t mean deeper water or greater flood risk.</p>
+</section>
+<section id="tests" hidden>
+<div class="sectionHead"><div><h1>How close were the predictions?</h1><p id="testStation"></p></div><button id="changeTest">Change station <svg class="i"><use href="#i-down"/></svg></button></div>
+<div id="metrics"></div>
+<article id="cross"></article>
+<article id="delays"></article>
+<article id="networkSummary"></article>
+</section>
+<section id="method" hidden>
+<div class="sectionHead"><div><h1>Data sources</h1><p>JalRakshak is an independent project. For safety decisions, consult the dam operator and official advisories.</p></div></div>
+<article class="methods">
+<h3>Reservoirs and gauges</h3>
+<p>We check the <a href="https://ffs.india-water.gov.in/">Central Water Commission</a> for observed level, inflow, river discharge and canal discharge. The <a href="https://rsms.cwc.gov.in/frameWork/web/bulletin-report-page">weekly bulletin</a> reports level and live storage. “Live storage” describes usable volume above dead storage. The observation date tells you its age.</p>
+<p>Other sources include <a href="https://tnagriculture.in/ARS/home/reservoir/">Tamil Nadu Agriculture</a>, <a href="https://cmwssb.tn.gov.in/lake-level">Chennai Metro Water</a>, <a href="https://sdma.kerala.gov.in/dam-water-level/">Kerala SDMA</a> and the <a href="https://nwdp.nwic.gov.in/">National Water Data Portal</a> for Karnataka, Andhra Pradesh and station files. A gauge link indicates a reporting location. Its feed may be empty. Only reviewed matches are joined to dams. Separate entries may refer to the same place.</p>
+<p>Dates and times use IST. The latest observation is selected per field. Recent means up to 6 hours, delayed up to 24 hours, daily means today or yesterday, and weekly covers the past 8 days. Older readings are historical. Level reference points can differ between agencies. We never add river, spillway and canal readings to infer a total.</p>
+<h3>Updates and reports</h3>
+<p>The running server checks linked sources even when this page is closed. Open <a href="#overview">Home</a> and expand Sources &amp; ranking for the times of recent checks. On a profile, choose Download PDF for the saved values with their sources and dates. Include history adds charts for series with at least two points. In <a href="#dams">Dams</a>, the filtered PDF includes every matching dam across all pages, in the selected order. Each page holds up to 12 dams. “No saved readings” means the location has no measurements on file. Both CSV files retain all register IDs.</p>
+<p>News is checked every 30 minutes. We rank matching articles from Google News by recency and publisher diversity. A headline is a link to reporting. All observations come from the separate data feeds.</p>
+<h3>Satellite coverage</h3>
+<p>Contains modified Copernicus Sentinel data. <a href="https://element84.com/earth-search/">Earth Search</a> provides access to <a href="https://sentiwiki.copernicus.eu/web/s2-processing">Sentinel-2 Level-2A</a> scene classifications. The view covers 4 × 4 km around a mapped point. The most recent usable scene among three candidates is preferred. Water estimates are withheld below 90% classified coverage. The additional reservoir estimate uses a simplified outline from the <a href="https://nwdp.nwic.gov.in/dataset/reservoir">National Water Data Portal</a>. It requires that the outline fits in one satellite tile and passes checks for pixel count and mapped area. The outline describes a reference area and may differ from the current shoreline. Cloud, terrain and location errors affect results.</p>
+<p>Geographic search includes selected Indian water features from <a href="https://www.geonames.org/">GeoNames</a>, filtered with additional aliases under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Positions identify a point on a feature, sometimes far from a specific structure. Some names and locations may be missing or approximate.</p>
+</article>
+<div class="sectionHead"><div><h2>Station model and archive</h2><p>JalRakshak compares predictions with measurements at Indian rivers, reservoirs and dams.</p></div></div>
+<div class="pair method">
+<article>
+<h3>Find a dam</h3><p>The <a href="#dams">dam directory</a> covers all 6,814 entries in the National Dam Safety Authority’s <a href="https://ndsa.gov.in/ndsa-backend/web/sites/default/files/2026-07/NATIONAL%20REGISTER%20OF%20SPECIFIED%20DAMS%202026_1.pdf" target="_blank" rel="noopener">May 2026 register</a>. Search using a dam name, project identification code (PIC), river, basin, district or state. Names can repeat, so check the location and code. Each profile links to the original PDF page.</p>
+<p>Gross storage is total reservoir capacity. Effective storage is the usable portion listed by the register. Both are in million cubic metres (MCM). Some structures share a reservoir. Adding all their capacities would count the same water more than once. A blank CSV cell or an em dash indicates an unavailable value.</p>
+<h3>Start with a local reading</h3><p>Search for your district, river or dam. A station is a place where someone measures the height of the water. The date beside its name tells you when the last reading in our records was taken.</p>
+<h3>What does the height mean?</h3><p>A station measures water against a fixed starting point. If it read 15.30 metres yesterday and 15.48 metres today, the water rose 18 centimetres. Neither number tells you the depth of water on a road.</p>
+<h3>Check a past prediction</h3><p>We take readings that came earlier and estimate the level six hours later. The blue line shows what was actually measured. The dashed line shows the prediction. The closer they are, the smaller the error.</p>
+<h3>Can this warn me about a flood?</h3><p>No. Records can arrive late or have gaps, and predictions can miss sudden rises. Check the <a target="_blank" rel="noopener" href="https://ffs.india-water.gov.in/">Central Water Commission’s flood alerts</a> and follow local guidance.</p>
+<a href="#network" data-view="network" class="primary">Explore stations</a>
+</article>
+<article>
+<h3>What can I look up?</h3><p id="totals"></p><p>Each station has archived readings. Some dam and water-body profiles only have location or reference data. Where there is enough history, we also show how past predictions compared with measurements. Some places have multiple records. This collection covers part of India.</p>
+<h3>Can I try new readings?</h3><p>Two stations in Odisha support this experiment. Choose a station below, then use “Try an example” or open your own file.</p>
+<div class="shortcuts"><a href="#overview/cwc0f43704266b7">Akhuapada</a><a href="#overview/cwc56f2b0c91f7a">Anandpur</a></div>
+<h3>Where does the rain forecast come from?</h3><p>When you request it, Open-Meteo gets the station’s coordinates and supplies a separate rain forecast. Rainfall is measured in millimetres. The water level models don’t use that forecast.</p>
+</article></div>
+<article><details><summary>For researchers · Training, tests and data checks</summary>
+<h3>Time split</h3><p>For manual CWC records, training starts no earlier than 2021. The selection year is 2025. Rajasthan SW training starts in September 2024 and selection uses July–December 2025. Targets must fall entirely inside their training or selection period. The chosen method is refitted through 2025. At the two Odisha pilots we round the volatility feature to five decimals for consistent browser calculations. Test hours run from January to 23 December 2026, where available. Previous experiments already examined some 2026 data, so these results are exploratory.</p>
+<h3>Inputs and gaps</h3><p>Each test needs readings at the origin and one, three and six hours earlier, plus an observed target. Tests use exact hours and omit incomplete cases. Additional predictors include recent changes, volatility, a trailing seven-day median and, at Akhuapada, readings from Anandpur upstream. Missing optional inputs are handled by the tree model or training medians. Weather is shown separately.</p>
+<h3>Choosing a method</h3><p>We compare seven candidates. A challenger must lower validation mean absolute error by more than 2% to replace persistence. Candidate selection uses the validation period. Each split needs at least 300 complete hours and initial training needs five distinct target levels. These are project rules.</p>
+<h3>Quality checks</h3><p>The first analysis revealed extreme jumps. We then screened each series before refitting. Readings farther from its initial training median than the larger of 30 m and 10 times the interquartile range are quarantined. This project rule can exclude genuine extremes, including outcomes, and changes the test sample. The <a href="data/unfiltered.csv" download>first run scores</a> retain these readings. The archived level card shows the original observation.</p><p>Conflicting duplicate timestamps are dropped from modelling. The review filter marks cases with at least 1 m spread across the four core input readings and target, or the recurring 191.46 m reading at Jodhpur. These cases stay in headline scores. Rising-hour and review filters use the observed outcome for retrospective analysis only.</p>
+</details><details><summary>Data sources and maps</summary><ul><li><a href="https://nwdp.nwic.gov.in/dataset/river-water-level-manual-hourly-cwc-subernarekha">CWC manual records</a></li>
+<li><a href="https://nwdp.nwic.gov.in/dataset/river-water-level-telemetry-hourly-central-water-commission-cwc">CWC telemetry</a></li>
+<li><a href="https://nwdp.nwic.gov.in/dataset/river-water-level-telemetry-hourly-rajasthan-surface-water-department">Rajasthan SW telemetry</a></li>
+<li><a href="https://dowr.odisha.gov.in/sites/default/files/2025-10/DoWR%20Flood%20Bulletin_27.10.2025.pdf">Odisha Water Resources bulletin, 27 October 2025, page 2</a></li>
+<li><a href="https://cwc.gov.in/sites/default/files/Final_FFWNPAR20112_For_Printing.pdf">CWC station and upstream pairing reference</a></li></ul>
+<p>The Odisha reference levels apply only to the indicated stations in this historical experiment. Earlier bulletins used different levels. A reference crossing does not prove inundation. Do not use this website for evacuation decisions.</p>
+<p>Results assume that the inputs were available on time. Actual reporting delays are unknown. Observations and tests are fixed snapshots. The optional weather panel requests a separate forecast and sends the selected gauge coordinates to Open-Meteo.</p>
+<p>Map features come from <a href="https://www.naturalearthdata.com/">Natural Earth</a> physical features and optional <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> streets. Some local rivers are omitted at this scale.</p>
+</details></article></section>
+</div>
+<footer><a href="#overview" data-view="overview" class="brand"><img src="assets/mark.svg" alt="">JalRakshak</a><a href="#method" data-view="method">Data sources</a><span><a href="/api/updates">Update status</a> · December 2026</span></footer>
+</main></body></html>

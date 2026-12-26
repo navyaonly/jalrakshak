@@ -1,0 +1,80 @@
+name: Update and publish JalRakshak
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *"
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: jalrakshak-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    timeout-minutes: 28
+    outputs:
+      upload_id: ${{ steps.upload.outputs.artifact_id }}
+    env:
+      JALRAKSHAK_CACHE: ${{ github.workspace }}/.water-cache
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Prepare Python and Chrome
+        run: |
+          python -m pip install -r requirements.txt
+          echo "JALRAKSHAK_BROWSER=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Restore previous public observations
+        uses: actions/cache/restore@v5
+        with:
+          path: .water-cache
+          key: readings-1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: readings-1-
+      - name: Update readings, build the static site and check exports
+        run: python publish.py
+      - name: Keep the refreshed data for the next run
+        uses: actions/cache/save@v5
+        with:
+          path: .water-cache
+          key: readings-1-${{ github.run_id }}-${{ github.run_attempt }}
+      - id: upload
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: ./dist
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - name: Publish the verified site
+        id: release
+        uses: actions/deploy-pages@v5.0.1
+
+  release-space:
+    # Only remove this run's disposable archive after Pages confirms deployment.
+    # This leaves the published site, data cache and repository intact.
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Free the temporary upload space
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOAD_ID: ${{ needs.build.outputs.upload_id }}
+        run: |
+          [[ "$UPLOAD_ID" =~ ^[0-9]+$ ]] || exit 1
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$UPLOAD_ID"

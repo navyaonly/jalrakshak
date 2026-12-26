@@ -1,0 +1,14 @@
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/1e23cbb8-c1ce-4434-a635-8231535305f3/download/rwl_tel_hr_cwc_003_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/0ab89c38-558f-47b5-818e-eda9f17cffc4/download/rwl_tel_hr_cwc_005_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/c6f31452-b416-4599-a6ae-07ad4217cdf4/download/rwl_tel_hr_cwc_006_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/d80798b9-4b11-4626-8b63-964202ba7216/download/rwl_tel_hr_cwc_007_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/2ef9e34a-4a1b-4fe9-a542-9f7623289f47/download/rwl_tel_hr_cwc_008_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/d027c5ac-379d-4ac2-8ced-97b02b6edbc0/download/rwl_tel_hr_cwc_009_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/6c99c7f3-f8f2-4381-98aa-611d27921fde/download/rwl_tel_hr_cwc_010_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/a2e056f6-ed8a-45bf-9142-01dc1904405a/download/rwl_tel_hr_cwc_011_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/0b7cab7a-9ab7-4343-9316-fdbf17dde48b/download/rwl_tel_hr_cwc_012_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/7d180b02-f572-4d75-b8bd-18667e7c52ec/download/rwl_tel_hr_cwc_013_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/6c357b24-d7cb-4725-afaa-36b0a08f5f06/download/rwl_tel_hr_cwc_014_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/88d6f0d7-52a9-46cd-a030-a7b39076083e/download/rwl_tel_hr_cwc_015_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/dc45c606-eaed-4e9e-a4f0-84152ff13e10/download/rwl_tel_hr_cwc_27_2026_2030.csv
+https://nwdp.nwic.gov.in/dataset/68600163-c5a0-4327-aa1a-fa7157b86cce/resource/178082a5-2a2b-445e-b059-97337f325cd7/download/rwl_tel_hr_cwc_004_2026_2030.csv
